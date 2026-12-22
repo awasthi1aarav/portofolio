@@ -1,8 +1,8 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, FileText, Menu, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, FileText, Menu, Sparkles, X } from 'lucide-react';
 import {
   CERTIFICATIONS,
   DISCIPLINES,
@@ -11,179 +11,48 @@ import {
   ProjectCategory,
   ProjectItem,
 } from './data/portfolioData';
-import { LangCode, TRANSLATIONS } from './data/i18n';
-import { ambientAudio, MoodTrackId } from './components/AmbientAudio';
 import { CustomCursor } from './components/CustomCursor';
-import { LanguagePicker } from './components/LanguagePicker';
-import { SoundPicker } from './components/SoundPicker';
-import { AnimatedText, FadeIn, Magnet } from './components/MotionPrimitives';
 import { ProjectSchematic } from './components/Schematics';
 import { ProjectDrawer } from './components/ProjectDrawer';
 import { ReviewerDossier } from './components/ReviewerDossier';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lazy-loaded scroll-driven 3D WebGL layer (0 bytes in Plain mode)
-const ScrollWorld3D = lazy(() => import('./components/ScrollWorld3D'));
+const SpatialSculpture3D = lazy(() => import('./components/SpatialSculpture3D'));
 
-type ViewMode = 'plain' | '3d' | 'overview';
-type PaletteId = 'cobalt' | 'lime' | 'violet' | 'orange';
+type ViewMode = 'studio' | 'overview';
 
-const PALETTES: { id: PaletteId; label: string; swatch: string; hex: number }[] = [
-  { id: 'cobalt', label: 'Obsidian + Electric Blue', swatch: '#3B82F6', hex: 0x3b82f6 },
-  { id: 'lime', label: 'Carbon + Volt Lime', swatch: '#CCFF00', hex: 0xccff00 },
-  { id: 'violet', label: 'Void + Electric Violet', swatch: '#8B5CF6', hex: 0x8b5cf6 },
-  { id: 'orange', label: 'Matte + Signal Orange', swatch: '#FF5500', hex: 0xff5500 },
-];
-
-type MarqueeTile =
-  | { kind: 'img'; src: string; alt: string; tag: string }
-  | { kind: 'card'; index: string; title: string; meta: string; status: string };
-
-const HERO_SHOWCASE_POOL = [
-  {
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/-SecureX-Simulation/main/SecureX%20Simulation3.jpeg',
-    alt: 'SecureX physical scale military-base security system simulation',
-    left: 'SECUREX // MILITARY-BASE SECURITY SIMULATION',
-    right: 'MICFEST 2025 · NAFERION',
-  },
-  {
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/Shakti_Tag/main/Shakti_Tag_7.jpeg',
-    alt: 'ESP32 board close-up for Shakti Tag',
-    left: 'SHAKTI TAG // ESP32 · SIM800L · TINYGPS++',
-    right: 'DST INSPIRE MANAK',
-  },
-  {
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/Shakti_Tag/main/Shakti_Tag_9.jpeg',
-    alt: 'Shakti Tag bench hardware kit with 3.7V Li-Ion and DC-DC buck regulator',
-    left: 'SHAKTI TAG // 3.7V LI-ION + DC-DC BUCK RAIL',
-    right: 'HARDWARE PROTOTYPE',
-  },
-  {
-    src: '/media/aura_live.png',
-    alt: 'AURA Crew Health System live NASA Space Apps dashboard',
-    left: 'AURA // CREW HEALTH & NASA 5 HAZARDS DASHBOARD',
-    right: 'ORBITAL FIVE · 2026',
-  },
-  {
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/Shakti_Tag/main/Shakti_Tag_11.jpeg',
-    alt: 'Shakti Tag wired breadboard assembly',
-    left: 'SHAKTI TAG // WIRED BREADBOARD BENCH',
-    right: 'ESP32 · UART1 / UART2',
-  },
-];
-
-const MARQUEE_ROW_1: MarqueeTile[] = [
-  {
-    kind: 'img',
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/-SecureX-Simulation/main/SecureX%20Simulation3.jpeg',
-    alt: 'SecureX physical military-base model',
-    tag: '01 · SECUREX · MICFEST 2025',
-  },
-  {
-    kind: 'img',
-    src: '/media/aura_live.png',
-    alt: 'AURA Crew Health live dashboard',
-    tag: '03 · AURA · ORBITAL FIVE',
-  },
-  {
-    kind: 'img',
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/Shakti_Tag/main/Shakti_Tag_11.jpeg',
-    alt: 'Shakti Tag breadboard wiring',
-    tag: '02 · SHAKTI TAG (ESP32)',
-  },
-  {
-    kind: 'img',
-    src: '/media/lc41_live.png',
-    alt: 'LC-41 JPL Mission Control terminal',
-    tag: '04 · LC-41 · VOYAGER 1',
-  },
-  {
-    kind: 'img',
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/-SecureX-Simulation/main/SecureX%20Simulation7.jpeg',
-    alt: 'SecureX presented live at MICFEST 2025',
-    tag: '01 · NAFERION LIVE DEMO',
-  },
-  { kind: 'card', index: '05', title: 'ARGUS', meta: 'Shakti Tag 2.0 Modular Architecture', status: 'Work in Progress' },
-];
-
-const MARQUEE_ROW_2: MarqueeTile[] = [
-  { kind: 'card', index: '06', title: 'Solar Sun Tracker', meta: 'Closed-Loop LDR + Servo Rig', status: 'Work in Progress' },
-  {
-    kind: 'img',
-    src: 'https://raw.githubusercontent.com/awasthi1aarav/Shakti_Tag/main/Shakti_Tag_9.jpeg',
-    alt: 'Shakti Tag hardware kit',
-    tag: '02 · 3.7V LI-ION + BUCK REG',
-  },
-  { kind: 'card', index: '07', title: 'Orderly Bites', meta: 'QR Restaurant Operations SaaS', status: 'Work in Progress' },
-  { kind: 'card', index: '08', title: 'Ped-Rakshak', meta: 'DST INSPIRE MANAK Concept', status: 'Concept Stage' },
-  { kind: 'card', index: 'NCC', title: 'NACT · CATC-230', meta: 'Co-Founder & Best Cadet (64 UP Bn)', status: 'Leadership' },
-  { kind: 'card', index: '86K+', title: '@Skygliders_ & Zenith', meta: 'YouTube Audience · Video & 3D', status: 'Digital Media' },
-];
-
-function getInitialMode(): ViewMode {
-  if (typeof window === 'undefined') return '3d';
+function getInitial3D(): boolean {
+  if (typeof window === 'undefined') return true;
   const params = new URLSearchParams(window.location.search);
-  const m = params.get('mode');
-  if (m === 'plain') return 'plain';
-  if (m === '3d') return '3d';
-  if (m === 'overview') return 'overview';
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return prefersReduced ? 'plain' : '3d';
+  if (params.get('3d') === 'off') return false;
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getInitialView(): ViewMode {
+  if (typeof window === 'undefined') return 'studio';
+  const params = new URLSearchParams(window.location.search);
+  return params.get('mode') === 'overview' ? 'overview' : 'studio';
 }
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>(getInitialMode);
-  const [palette, setPalette] = useState<PaletteId>('cobalt');
-  const [lang, setLang] = useState<LangCode>(() => {
-    if (typeof window === 'undefined') return 'en';
-    const saved = window.localStorage.getItem('portfolio_lang') as LangCode | null;
-    return saved && saved in TRANSLATIONS ? saved : 'en';
-  });
-  const [musicOn, setMusicOn] = useState(false);
-  const [trackId, setTrackId] = useState<MoodTrackId>('calm');
+  const [viewMode, setViewMode] = useState<ViewMode>(getInitialView);
+  const [sceneEnabled, setSceneEnabled] = useState<boolean>(getInitial3D);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [scrollPct, setScrollPct] = useState(0);
-  const [activeRailIdx, setActiveRailIdx] = useState(0);
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('top');
   const [projectFilter, setProjectFilter] = useState<'all' | ProjectCategory>('all');
-
-  const t = TRANSLATIONS[lang];
+  const [activeSection, setActiveSection] = useState<string>('top');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
 
   const visibleProjects =
     projectFilter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === projectFilter);
-
-  // Track active section cleanly via IntersectionObserver (Brittany Chiang editorial pattern)
-  useEffect(() => {
-    if (viewMode === 'overview') return;
-    const ids = ['top', 'about', 'highlights', 'projects', 'contact'];
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
-
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-30% 0px -50% 0px', threshold: [0.1, 0.4] }
-    );
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  }, [viewMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
     const onResize = () => {
-      if (window.innerWidth >= 960) setMobileMenuOpen(false);
+      if (window.innerWidth >= 860) setMobileMenuOpen(false);
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
@@ -193,415 +62,219 @@ export default function App() {
     };
   }, []);
 
+  // Native scroll progress + desktop fine-pointer Lenis smooth scroll
   useEffect(() => {
-    window.localStorage.setItem('portfolio_lang', lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = TRANSLATIONS[lang].rtl ? 'rtl' : 'ltr';
-  }, [lang]);
-
-  useEffect(() => {
-    return () => ambientAudio.stop();
-  }, []);
-
-  const toggleMusic = () => {
-    if (musicOn) {
-      ambientAudio.stop();
-      setMusicOn(false);
-    } else if (ambientAudio.start()) {
-      setMusicOn(true);
-    }
-  };
-
-  const handleSelectTrack = (id: MoodTrackId) => {
-    setTrackId(id);
-    if (ambientAudio.setTrack(id, true)) {
-      setMusicOn(true);
-    }
-  };
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || heroPaused || viewMode === 'overview') return;
-    const id = window.setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % HERO_SHOWCASE_POOL.length);
-    }, 1700);
-    return () => window.clearInterval(id);
-  }, [heroPaused, viewMode]);
-
-  const heroSlide = HERO_SHOWCASE_POOL[heroIdx];
-
-  const heroPinRef = useRef<HTMLElement | null>(null);
-  const heroLine1Ref = useRef<HTMLDivElement | null>(null);
-  const heroLine2Ref = useRef<HTMLDivElement | null>(null);
-  const heroRevealCardRef = useRef<HTMLDivElement | null>(null);
-
-  const railSectionRef = useRef<HTMLElement | null>(null);
-  const railTrackRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-palette', palette);
-  }, [palette]);
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (viewMode === '3d') url.searchParams.delete('mode');
-    else url.searchParams.set('mode', viewMode);
-    window.history.replaceState({}, '', url.toString());
-  }, [viewMode]);
-
-  // Native scroll progress tracker (works on both mobile touch & desktop)
-  // + Lenis buttery smooth momentum scroll on desktop fine-pointer devices only
-  useEffect(() => {
-    const updateNativeProgress = () => {
+    const updateProgress = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setScrollPct(Math.min(1, Math.max(0, window.scrollY / max)));
     };
-    updateNativeProgress();
-    window.addEventListener('scroll', updateNativeProgress, { passive: true });
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (prefersReduced || !isFinePointer) {
-      return () => {
-        window.removeEventListener('scroll', updateNativeProgress);
-      };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isFine = window.matchMedia('(pointer: fine)').matches;
+    if (reduced || !isFine || viewMode === 'overview') {
+      return () => window.removeEventListener('scroll', updateProgress);
     }
 
     const lenis = new Lenis({
       lerp: 0.085,
       smoothWheel: true,
     });
-
     lenis.on('scroll', (e: { progress?: number }) => {
       ScrollTrigger.update();
-      if (typeof e.progress === 'number') {
-        setScrollPct(e.progress);
-      }
+      if (typeof e.progress === 'number') setScrollPct(e.progress);
     });
-
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+    const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.removeEventListener('scroll', updateNativeProgress);
+      window.removeEventListener('scroll', updateProgress);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, [viewMode]);
 
-  // GSAP ScrollTrigger with matchMedia(): Desktop Pinned Hero + Horizontal Rail, Mobile Native Flow
+  // Active section observer for clean nav indicator
+  useEffect(() => {
+    if (viewMode === 'overview') return;
+    const ids = ['top', 'work', 'about', 'capabilities', 'contact'];
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!els.length) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (hit[0]?.target.id) setActiveSection(hit[0].target.id);
+      },
+      { rootMargin: '-28% 0px -52% 0px', threshold: [0.1, 0.35] }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [viewMode]);
+
+  // Quiet, GPU-only GSAP entrance & scroll reveals
   useLayoutEffect(() => {
     if (viewMode === 'overview') return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      if (heroRevealCardRef.current) {
-        gsap.set(heroRevealCardRef.current, { opacity: 1, scale: 1, y: 0 });
-      }
-      return;
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const mm = gsap.matchMedia();
-
-    // Desktop (>= 960px): Full pinned curtain split & horizontal project rail
-    mm.add('(min-width: 960px)', () => {
-      if (heroPinRef.current && heroLine1Ref.current && heroLine2Ref.current && heroRevealCardRef.current) {
-        const heroTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroPinRef.current,
-            start: 'top top',
-            end: '+=125%',
-            scrub: 1,
-            pin: true,
-            anticipatePin: 1,
-          },
-        });
-
-        heroTl
-          .to(heroLine1Ref.current, { xPercent: -26, opacity: 0.14, ease: 'none' }, 0)
-          .to(heroLine2Ref.current, { xPercent: 26, opacity: 0.14, ease: 'none' }, 0)
-          .fromTo(
-            heroRevealCardRef.current,
-            { scale: 0.56, y: 120, opacity: 0 },
-            { scale: 1, y: 0, opacity: 1, ease: 'power2.out' },
-            0.05
-          );
-      }
-
-      gsap.utils.toArray<HTMLElement>('.highlight-row').forEach((row) => {
-        const num = row.querySelector('.highlight-num');
-        const copy = row.querySelector('.highlight-copy');
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: row,
-            start: 'top 88%',
-            end: 'top 45%',
-            scrub: 0.7,
-          },
-        });
-        if (num) {
-          tl.fromTo(num, { x: -48, opacity: 0.12 }, { x: 0, opacity: 1, ease: 'power3.out' }, 0);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '[data-hero-enter]',
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
         }
-        if (copy) {
-          tl.fromTo(copy, { y: 36, opacity: 0 }, { y: 0, opacity: 1, ease: 'power3.out' }, 0.08);
-        }
-      });
+      );
 
-      if (railSectionRef.current && railTrackRef.current && visibleProjects.length > 1) {
-        const track = railTrackRef.current;
-        const getScrollAmount = () => -Math.max(0, track.scrollWidth - window.innerWidth + 96);
-
-        gsap.to(track, {
-          x: getScrollAmount,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: railSectionRef.current,
-            start: 'top top',
-            end: () => `+=${Math.max(600, track.scrollWidth - window.innerWidth)}`,
-            scrub: 1,
-            pin: true,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              const idx = Math.min(
-                visibleProjects.length - 1,
-                Math.floor(self.progress * visibleProjects.length)
-              );
-              setActiveRailIdx(idx);
-            },
-          },
-        });
-      }
-    });
-
-    // Mobile & Tablet (< 960px): Smooth, unpinned native touch scroll with crisp reveals
-    mm.add('(max-width: 959px)', () => {
-      if (heroRevealCardRef.current) {
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         gsap.fromTo(
-          heroRevealCardRef.current,
-          { opacity: 0, y: 24, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: 'power3.out', delay: 0.1 }
-        );
-      }
-
-      gsap.utils.toArray<HTMLElement>('.highlight-row').forEach((row) => {
-        gsap.fromTo(
-          row,
+          el,
           { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
+            duration: 0.7,
             ease: 'power3.out',
+            clearProps: 'transform',
             scrollTrigger: {
-              trigger: row,
-              start: 'top 90%',
+              trigger: el,
+              start: 'top 88%',
               once: true,
-            },
-          }
-        );
-      });
-
-      gsap.utils.toArray<HTMLElement>('.rail-card').forEach((card, idx) => {
-        gsap.fromTo(
-          card,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 90%',
-              once: true,
-              onEnter: () => setActiveRailIdx(idx),
             },
           }
         );
       });
     });
 
-    return () => mm.revert();
-  }, [viewMode, projectFilter, visibleProjects.length]);
-
-  const activePalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
+    return () => ctx.revert();
+  }, [viewMode, projectFilter]);
 
   return (
-    <div className={`app-shell mode-${viewMode}`}>
+    <div className="studio-shell">
       <CustomCursor />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
 
-      {/* Electric Top Scroll Progress Bar */}
+      {/* Subtle hairline top scroll progress */}
       <div
-        className="scroll-progress-bar no-print"
+        className="scroll-hairline no-print"
         style={{ transform: `scaleX(${scrollPct})` }}
         aria-hidden="true"
       />
 
-      {/* Lazy-Loaded Scroll-Driven 3D WebGL Backdrop (0 bytes in Plain mode) */}
-      {viewMode === '3d' && (
+      {/* Sculptural 3D Obsidian Monolith (lazy-loaded, hardware-tiered, portrait-aware) */}
+      {viewMode === 'studio' && sceneEnabled && (
         <Suspense fallback={null}>
-          <ScrollWorld3D accentHex={activePalette.hex} />
+          <SpatialSculpture3D />
         </Suspense>
       )}
 
-      {/* FIXED HEADER */}
-      <header className="site-header no-print">
-        <div className="header-inner">
+      {/* Ambient radial depth veil */}
+      <div className="studio-vignette" aria-hidden="true" />
+
+      {/* ULTRA-CLEAN FLOATING HEADER */}
+      <header className="studio-header no-print">
+        <div className="studio-header-inner">
           <a
             href="#top"
-            className="brand-mark"
+            className="studio-wordmark"
             onClick={(e) => {
               if (viewMode === 'overview') {
                 e.preventDefault();
-                setViewMode('plain');
+                setViewMode('studio');
               }
             }}
           >
-            <span>AARAV AWASTHI</span>
+            <span className="wordmark-dot" aria-hidden="true" />
+            <span>Aarav Awasthi</span>
           </a>
 
-          {viewMode !== 'overview' && (
-            <nav className="header-nav" aria-label="Primary sections">
+          {viewMode === 'studio' && (
+            <nav className="studio-nav" aria-label="Primary navigation">
+              <a href="#work" className={activeSection === 'work' ? 'is-active' : undefined}>
+                Work
+              </a>
               <a href="#about" className={activeSection === 'about' ? 'is-active' : undefined}>
-                {t.nav.about}
+                About
               </a>
-              <a href="#highlights" className={activeSection === 'highlights' ? 'is-active' : undefined}>
-                {t.nav.highlights}
-              </a>
-              <a href="#projects" className={activeSection === 'projects' ? 'is-active' : undefined}>
-                {t.nav.projects}
+              <a
+                href="#capabilities"
+                className={activeSection === 'capabilities' ? 'is-active' : undefined}
+              >
+                Capabilities
               </a>
               <a href="#contact" className={activeSection === 'contact' ? 'is-active' : undefined}>
-                {t.nav.contact}
+                Contact
               </a>
             </nav>
           )}
 
-          <div className="header-controls">
-            <div className="desktop-only-controls">
-              <SoundPicker
-                playing={musicOn}
-                trackId={trackId}
-                labelOn={t.audio.on}
-                labelOff={t.audio.off}
-                onTogglePlay={toggleMusic}
-                onSelectTrack={handleSelectTrack}
-              />
-
-              <LanguagePicker value={lang} onChange={setLang} />
-
-              <div className="palette-dots" role="group" aria-label="Color palette">
-                {PALETTES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    title={p.label}
-                    aria-label={p.label}
-                    aria-pressed={palette === p.id}
-                    className={palette === p.id ? 'palette-dot is-active' : 'palette-dot'}
-                    style={{ background: p.swatch }}
-                    onClick={() => setPalette(p.id)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="mode-toggle" role="group" aria-label="Portfolio view mode">
-              <button
-                type="button"
-                className={viewMode === '3d' ? 'mode-btn is-active' : 'mode-btn'}
-                aria-pressed={viewMode === '3d'}
-                onClick={() => setViewMode('3d')}
-              >
-                {t.modes.scroll3d}
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'plain' ? 'mode-btn is-active' : 'mode-btn'}
-                aria-pressed={viewMode === 'plain'}
-                onClick={() => setViewMode('plain')}
-              >
-                {t.modes.plain}
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'overview' ? 'mode-btn is-active' : 'mode-btn'}
-                aria-pressed={viewMode === 'overview'}
-                onClick={() => setViewMode('overview')}
-              >
-                {t.modes.overview}
-              </button>
-            </div>
-
+          <div className="studio-header-actions">
             <button
               type="button"
-              className="mobile-menu-btn"
-              aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              onClick={() => setMobileMenuOpen((v) => !v)}
+              className={viewMode === 'overview' ? 'nav-pill is-solid' : 'nav-pill'}
+              onClick={() => {
+                setViewMode((m) => (m === 'overview' ? 'studio' : 'overview'));
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              <FileText size={13} />
+              <span>{viewMode === 'overview' ? 'Back to Studio' : 'Resume'}</span>
             </button>
+
+            {viewMode === 'studio' && (
+              <button
+                type="button"
+                className="mobile-toggle-btn"
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                onClick={() => setMobileMenuOpen((v) => !v)}
+              >
+                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            )}
           </div>
         </div>
 
-        {/* MOBILE NAVIGATION & CONTROLS DRAWER */}
-        {mobileMenuOpen && (
-          <div className="mobile-nav-drawer" role="dialog" aria-label="Mobile menu">
-            {viewMode !== 'overview' && (
-              <nav className="mobile-nav-links" aria-label="Mobile sections">
-                <a href="#about" onClick={() => setMobileMenuOpen(false)}>
-                  {t.nav.about}
-                </a>
-                <a href="#highlights" onClick={() => setMobileMenuOpen(false)}>
-                  {t.nav.highlights}
-                </a>
-                <a href="#projects" onClick={() => setMobileMenuOpen(false)}>
-                  {t.nav.projects}
-                </a>
-                <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
-                  {t.nav.contact}
-                </a>
-              </nav>
-            )}
-
-            <div className="mobile-drawer-row">
-              <span className="mono-dim">THEME</span>
-              <div className="palette-dots is-mobile" role="group" aria-label="Color palette">
-                {PALETTES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    title={p.label}
-                    aria-label={p.label}
-                    aria-pressed={palette === p.id}
-                    className={palette === p.id ? 'palette-dot is-active' : 'palette-dot'}
-                    style={{ background: p.swatch }}
-                    onClick={() => setPalette(p.id)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="mobile-drawer-row">
-              <span className="mono-dim">CONTROLS</span>
-              <div className="mobile-drawer-pickers">
-                <SoundPicker
-                  playing={musicOn}
-                  trackId={trackId}
-                  labelOn={t.audio.on}
-                  labelOff={t.audio.off}
-                  onTogglePlay={toggleMusic}
-                  onSelectTrack={handleSelectTrack}
-                />
-                <LanguagePicker value={lang} onChange={setLang} />
-              </div>
+        {/* Clean Mobile Drawer */}
+        {mobileMenuOpen && viewMode === 'studio' && (
+          <div className="mobile-sheet" role="dialog" aria-label="Mobile navigation">
+            <nav className="mobile-sheet-nav">
+              <a href="#work" onClick={() => setMobileMenuOpen(false)}>
+                <span>01</span> Work
+              </a>
+              <a href="#about" onClick={() => setMobileMenuOpen(false)}>
+                <span>02</span> About
+              </a>
+              <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>
+                <span>03</span> Capabilities
+              </a>
+              <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
+                <span>04</span> Contact
+              </a>
+            </nav>
+            <div className="mobile-sheet-footer">
+              <a href={`mailto:${PROFILE.email}`} className="mobile-sheet-email">
+                {PROFILE.email}
+              </a>
+              <button
+                type="button"
+                className="scene-toggle-link"
+                onClick={() => setSceneEnabled((v) => !v)}
+              >
+                <Sparkles size={13} /> 3D Scene: {sceneEnabled ? 'On' : 'Off'}
+              </button>
             </div>
           </div>
         )}
@@ -610,166 +283,67 @@ export default function App() {
       {viewMode === 'overview' ? (
         <ReviewerDossier
           onSelectProject={setSelectedProject}
-          onExitReviewerMode={() => setViewMode('plain')}
+          onExitReviewerMode={() => setViewMode('studio')}
         />
       ) : (
-        <main id="main-content" className="main-flow">
-          {/* 1. PINNED GSAP SCROLLTRIGGER CINEMA HERO */}
-          <section id="top" ref={heroPinRef} className="hero-pin-stage">
-            <div className="hero-grid-bg" aria-hidden="true" />
+        <main id="main-content" className="studio-main">
+          {/* 01. CINEMATIC DARK SPATIAL HERO */}
+          <section id="top" className="studio-hero">
+            <div className="studio-container hero-grid">
+              <div className="hero-content">
+                <p className="eyebrow" data-hero-enter>
+                  Lucknow, India · Embedded Hardware, Space Software &amp; Full-Stack
+                </p>
 
-            <div className="hero-top-telemetry">
-              <span>LUCKNOW, INDIA · 26.85°N 80.95°E</span>
-              <span>{t.hero.telemetryRight}</span>
-            </div>
+                <h1 className="hero-headline" data-hero-enter>
+                  Engineering physical <em>systems</em> and resilient <em>software.</em>
+                </h1>
 
-            <div className="hero-split-center">
-              <div ref={heroLine1Ref} className="hero-split-line line-left">
-                {t.hero.line1}
-              </div>
-              <div ref={heroLine2Ref} className="hero-split-line line-right">
-                {t.hero.line2}
-              </div>
+                <p className="hero-lead" data-hero-enter>
+                  Class XII builder at St. Fidelis College — designing ESP32 safety wearables, NASA
+                  Space Apps mission interfaces, and full-stack web products.
+                </p>
 
-              {/* Zooms smoothly out of the center as HI, I'M / AARAV split apart on scroll */}
-              <div ref={heroRevealCardRef} className="hero-reveal-showcase">
-                <Magnet padding={120} strength={5}>
-                  <div
-                    className="hero-showcase-card"
-                    data-cursor-label="NEXT"
-                    onMouseEnter={() => setHeroPaused(true)}
-                    onMouseLeave={() => setHeroPaused(false)}
-                    onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SHOWCASE_POOL.length)}
-                    style={{ cursor: 'pointer' }}
+                <div className="hero-actions" data-hero-enter>
+                  <a href="#work" className="btn-ivory" data-cursor-label="WORK">
+                    Explore Work <ArrowDownRight size={16} />
+                  </a>
+                  <button
+                    type="button"
+                    className="btn-glass"
+                    data-cursor-label="PDF"
+                    onClick={() => {
+                      setViewMode('overview');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                   >
-                    <img key={heroSlide.src} src={heroSlide.src} alt={heroSlide.alt} />
-                    <div className="hero-showcase-bar">
-                      <span>{heroSlide.left}</span>
-                      <span className="mono-accent">
-                        {String(heroIdx + 1).padStart(2, '0')} / {String(HERO_SHOWCASE_POOL.length).padStart(2, '0')} · {heroSlide.right}
-                      </span>
-                    </div>
-                  </div>
-                </Magnet>
-              </div>
-            </div>
-
-            <div className="hero-bottom-bar">
-              <div className="hero-scroll-cue">
-                <span>{t.hero.scrollCue}</span>
-                <ArrowDown size={14} />
-              </div>
-
-              <div className="hero-cta-group">
-                <button
-                  type="button"
-                  className="btn-ghost-pill"
-                  onClick={() => setViewMode('overview')}
-                >
-                  <FileText size={14} /> Resume / PDF
-                </button>
-                <a href="#contact" className="btn-primary-glow">
-                  {t.hero.contactCta} <ArrowUpRight size={15} />
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* 2. CONTINUOUSLY REVOLVING DUAL-ROW MARQUEE */}
-          <section className="marquee-section" aria-label="Selected builds reel">
-            <div className="marquee-row marquee-anim-right">
-              {[...MARQUEE_ROW_1, ...MARQUEE_ROW_1].map((tile, i) =>
-                tile.kind === 'img' ? (
-                  <div key={`r1-${i}`} className="marquee-tile marquee-tile-img">
-                    <img src={tile.src} alt={tile.alt} loading="lazy" />
-                    <span className="marquee-tag">{tile.tag}</span>
-                  </div>
-                ) : (
-                  <div key={`r1-${i}`} className="marquee-tile marquee-tile-card">
-                    <div className="marquee-card-top">
-                      <span className="mono-dim">{tile.index}</span>
-                      <span className="status-pill">{tile.status}</span>
-                    </div>
-                    <strong>{tile.title}</strong>
-                    <span>{tile.meta}</span>
-                  </div>
-                )
-              )}
-            </div>
-
-            <div className="marquee-row marquee-anim-left">
-              {[...MARQUEE_ROW_2, ...MARQUEE_ROW_2].map((tile, i) =>
-                tile.kind === 'img' ? (
-                  <div key={`r2-${i}`} className="marquee-tile marquee-tile-img">
-                    <img src={tile.src} alt={tile.alt} loading="lazy" />
-                    <span className="marquee-tag">{tile.tag}</span>
-                  </div>
-                ) : (
-                  <div key={`r2-${i}`} className="marquee-tile marquee-tile-card">
-                    <div className="marquee-card-top">
-                      <span className="mono-dim">{tile.index}</span>
-                      <span className="status-pill">{tile.status}</span>
-                    </div>
-                    <strong>{tile.title}</strong>
-                    <span>{tile.meta}</span>
-                  </div>
-                )
-              )}
-            </div>
-          </section>
-
-          {/* 3. SPRING-SMOOTHED WORD-REVEAL ABOUT */}
-          <section id="about" className="about-scroll-section">
-            <div className="container about-scroll-inner">
-              <FadeIn y={36}>
-                <h2 className="section-giant-heading">{t.about.heading}</h2>
-              </FadeIn>
-
-              <AnimatedText key={lang} text={t.about.paragraph} />
-
-              <div className="about-proof-grid">
-                <div className="proof-metric">
-                  <strong>95.2%</strong>
-                  <span>ICSE Class X · St. Fidelis</span>
+                    Engineering Dossier <ArrowUpRight size={15} />
+                  </button>
                 </div>
-                {CERTIFICATIONS.map((c) => (
-                  <div key={c.name} className="proof-metric">
-                    <strong>{c.score}</strong>
-                    <span>{c.name}</span>
-                  </div>
+              </div>
+
+              <div className="hero-proof-strip" data-hero-enter>
+                {PROFILE.proofBar.map((item) => (
+                  <span key={item} className="proof-item">
+                    {item}
+                  </span>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 4. HIGH-CONTRAST WHITE CURTAIN — HIGHLIGHTS (01–06) */}
-          <section id="highlights" className="highlights-curtain">
-            <div className="container">
-              <FadeIn y={36}>
-                <h2 className="highlights-giant-heading">{t.highlights.heading}</h2>
-              </FadeIn>
+          {/* 02. SELECTED WORK — ASYMMETRIC EDITORIAL BENTO */}
+          <section id="work" className="studio-section">
+            <div className="studio-container">
+              <div className="section-head" data-reveal>
+                <div>
+                  <span className="section-kicker">01 / Selected Work</span>
+                  <h2 className="section-title">
+                    Hardware prototypes, space tools &amp; <em>systems</em>
+                  </h2>
+                </div>
 
-              <div className="highlights-list">
-                {DISCIPLINES.map((item) => (
-                  <div key={item.num} className="highlight-row">
-                    <span className="highlight-num">{item.num}</span>
-                    <div className="highlight-copy">
-                      <h3>{item.name}</h3>
-                      <p>{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 5. GSAP SCROLLTRIGGER PINNED HORIZONTAL PROJECT RAIL */}
-          <section id="projects" ref={railSectionRef} className="projects-rail-section">
-            <div className="rail-header container">
-              <div>
-                <p className="mono-label">{t.projects.kicker}</p>
-                <h2 className="rail-heading">{t.projects.heading}</h2>
-                <div className="rail-filters" role="group" aria-label="Filter projects by category">
+                <div className="filter-tabs" role="group" aria-label="Filter projects">
                   {(
                     [
                       { id: 'all', label: `All (${PROJECTS.length})` },
@@ -777,94 +351,93 @@ export default function App() {
                       { id: 'space', label: 'Space & AI' },
                       { id: 'fullstack', label: 'Full-Stack' },
                     ] as const
-                  ).map((cat) => (
+                  ).map((tab) => (
                     <button
-                      key={cat.id}
+                      key={tab.id}
                       type="button"
-                      className={projectFilter === cat.id ? 'filter-pill is-active' : 'filter-pill'}
-                      aria-pressed={projectFilter === cat.id}
-                      onClick={() => {
-                        setProjectFilter(cat.id);
-                        setActiveRailIdx(0);
-                      }}
+                      className={projectFilter === tab.id ? 'filter-tab is-active' : 'filter-tab'}
+                      aria-pressed={projectFilter === tab.id}
+                      onClick={() => setProjectFilter(tab.id)}
                     >
-                      {cat.label}
+                      {tab.label}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="rail-counter">
-                <span className="rail-counter-active">
-                  {String(Math.min(activeRailIdx + 1, visibleProjects.length)).padStart(2, '0')}
-                </span>
-                <span className="mono-dim">/ {String(visibleProjects.length).padStart(2, '0')}</span>
-              </div>
-            </div>
 
-            <div className="rail-viewport">
-              <div ref={railTrackRef} className="rail-track">
-                {visibleProjects.map((project) => {
+              <div className="bento-grid">
+                {visibleProjects.map((project, idx) => {
+                  const isFeatured = idx === 0 && projectFilter === 'all';
                   const isWip =
                     project.status.toLowerCase().includes('progress') ||
                     project.status.toLowerCase().includes('concept');
-                  return (
-                    <article key={project.id} className="rail-card">
-                      <div className="rail-card-top">
-                        <span className="rail-num">{project.index}</span>
-                        <span className={isWip ? 'status-pill is-wip' : 'status-pill'}>
-                          {project.status}
-                        </span>
-                      </div>
 
-                      <div className="rail-media">
+                  return (
+                    <article
+                      key={project.id}
+                      className={isFeatured ? 'bento-card is-featured' : 'bento-card'}
+                      data-reveal
+                      data-cursor-label="VIEW"
+                      onClick={() => setSelectedProject(project)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedProject(project);
+                        }
+                      }}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Inspect ${project.title} technical specification`}
+                    >
+                      <div className="bento-media">
                         {project.heroImage ? (
                           <img
                             src={project.heroImage.url}
                             alt={project.heroImage.alt}
-                            loading="lazy"
+                            loading={idx < 2 ? 'eager' : 'lazy'}
                             decoding="async"
                           />
                         ) : project.schematicId ? (
-                          <div className="rail-schematic">
+                          <div className="bento-schematic">
                             <ProjectSchematic id={project.schematicId} dark />
                           </div>
                         ) : null}
                       </div>
 
-                      <div className="rail-card-body">
-                        <span className="mono-dim">
-                          {project.categoryLabel} · {project.year}
-                        </span>
-                        <h3 className="rail-title">{project.title}</h3>
-                        <div className="rail-stack-row" aria-label="Tech stack">
+                      <div className="bento-body">
+                        <div className="bento-meta">
+                          <span className="bento-index">
+                            {project.index} · {project.year}
+                          </span>
+                          <span className={isWip ? 'bento-status is-wip' : 'bento-status'}>
+                            {project.status}
+                          </span>
+                        </div>
+
+                        <h3 className="bento-title">{project.title}</h3>
+                        <p className="bento-desc">{project.problem}</p>
+
+                        <div className="bento-stack">
                           {project.stack.slice(0, 4).map((tech) => (
-                            <span key={tech} className="stack-chip">
+                            <span key={tech} className="bento-tag">
                               {tech}
                             </span>
                           ))}
                         </div>
-                        <p className="rail-problem">{project.problem}</p>
-                        <div className="rail-friction">
-                          <strong>{t.projects.engineeringNote}</strong> {project.whatBroke}
-                        </div>
 
-                        <div className="rail-actions">
-                          <button
-                            type="button"
-                            className="btn-primary-glow"
-                            data-cursor-label="SPEC"
-                            onClick={() => setSelectedProject(project)}
-                          >
-                            {t.projects.inspectSpec}
-                          </button>
+                        <div className="bento-foot">
+                          <span className="bento-cta">
+                            Inspect Spec <ArrowUpRight size={14} />
+                          </span>
                           {project.links[0] && (
                             <a
                               href={project.links[0].url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="btn-ghost-pill"
+                              className="bento-ext"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              {project.links[0].label} <ArrowUpRight size={14} />
+                              {project.links[0].label}
                             </a>
                           )}
                         </div>
@@ -876,53 +449,117 @@ export default function App() {
             </div>
           </section>
 
-          {/* 6. CONTACT */}
-          <section id="contact" className="contact-section">
-            <div className="container contact-box">
-              <p className="mono-label">{t.contact.kicker}</p>
-              <h2 className="contact-title">{t.contact.heading}</h2>
-              <div className="contact-cta-row">
-                <a href={`mailto:${PROFILE.email}`} className="btn-primary-glow">
+          {/* 03. ABOUT & CREDENTIALS LEDGER */}
+          <section id="about" className="studio-section section-bordered">
+            <div className="studio-container about-split">
+              <div className="about-story" data-reveal>
+                <span className="section-kicker">02 / Background</span>
+                <h2 className="section-title">
+                  Built from first principles, <em>one prototype at a time.</em>
+                </h2>
+                <p className="about-copy">{PROFILE.aboutParagraph}</p>
+                <p className="about-meta-line">
+                  {PROFILE.school} · {PROFILE.icse}
+                </p>
+              </div>
+
+              <div className="ledger-card" data-reveal>
+                <div className="ledger-head">
+                  <span className="section-kicker">Verified Credentials</span>
+                </div>
+                <ul className="ledger-list">
+                  <li>
+                    <span>ICSE Class X · St. Fidelis College</span>
+                    <strong>95.2%</strong>
+                  </li>
+                  {CERTIFICATIONS.map((c) => (
+                    <li key={c.name}>
+                      <span>{c.name}</span>
+                      <strong>{c.score}</strong>
+                    </li>
+                  ))}
+                  <li>
+                    <span>NCC CATC-230 · 64 UP Battalion</span>
+                    <strong>Best Cadet</strong>
+                  </li>
+                  <li>
+                    <span>YouTube (@Skygliders_ &amp; Zenith)</span>
+                    <strong>86K+</strong>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          {/* 04. CAPABILITIES & RECOGNITION (COHESIVE OBSIDIAN GRID) */}
+          <section id="capabilities" className="studio-section section-bordered">
+            <div className="studio-container">
+              <div className="section-head" data-reveal>
+                <div>
+                  <span className="section-kicker">03 / Capabilities &amp; Recognition</span>
+                  <h2 className="section-title">
+                    Across hardware, cloud, <em>leadership &amp; craft</em>
+                  </h2>
+                </div>
+              </div>
+
+              <div className="cap-grid">
+                {DISCIPLINES.map((item) => (
+                  <div key={item.num} className="cap-cell" data-reveal>
+                    <span className="cap-num">{item.num}</span>
+                    <h3 className="cap-title">{item.name}</h3>
+                    <p className="cap-desc">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 05. CONTACT */}
+          <section id="contact" className="studio-section section-bordered contact-band">
+            <div className="studio-container contact-inner" data-reveal>
+              <span className="section-kicker">04 / Contact</span>
+              <h2 className="contact-headline">
+                Let’s build something <em>worth shipping.</em>
+              </h2>
+              <p className="contact-sub">
+                Open to engineering collaborations, hardware R&amp;D, and admissions inquiries.
+              </p>
+
+              <div className="contact-actions">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="btn-ivory"
+                  data-cursor-label="MAIL"
+                >
                   {PROFILE.email} <ArrowUpRight size={15} />
                 </a>
-                <a
-                  href={PROFILE.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost-pill"
+                <button
+                  type="button"
+                  className="btn-glass"
+                  onClick={() => {
+                    setViewMode('overview');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 >
-                  GitHub <ArrowUpRight size={15} />
-                </a>
-                <a
-                  href={PROFILE.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost-pill"
-                >
-                  LinkedIn <ArrowUpRight size={15} />
-                </a>
-                <a
-                  href={PROFILE.links.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost-pill"
-                >
-                  Instagram <ArrowUpRight size={15} />
-                </a>
+                  <FileText size={14} /> Open Print Dossier
+                </button>
               </div>
             </div>
           </section>
         </main>
       )}
 
-      {/* MINIMAL FOOTER */}
-      <footer className="site-footer no-print">
-        <div className="container footer-inner">
-          <div className="footer-brand-row">
+      {/* QUIET STUDIO FOOTER */}
+      <footer className="studio-footer no-print">
+        <div className="studio-container footer-row">
+          <div className="footer-left">
             <span>© 2026 {PROFILE.name}</span>
-            <span className="footer-loc">Lucknow</span>
+            <span className="footer-sep">·</span>
+            <span>{PROFILE.location}</span>
           </div>
-          <div className="footer-links">
+
+          <div className="footer-right">
             <a href={PROFILE.links.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
@@ -933,11 +570,16 @@ export default function App() {
               Instagram
             </a>
             <a href={PROFILE.links.youtubeSkygliders} target="_blank" rel="noopener noreferrer">
-              @Skygliders_ (81K+)
+              @Skygliders_
             </a>
-            <a href={PROFILE.links.youtubeZenith} target="_blank" rel="noopener noreferrer">
-              @zeni_th_vibe (5K+)
-            </a>
+            <button
+              type="button"
+              className="scene-toggle-link"
+              onClick={() => setSceneEnabled((v) => !v)}
+              title="Toggle 3D background sculpture for ultra-low-end devices"
+            >
+              3D: {sceneEnabled ? 'On' : 'Off'}
+            </button>
           </div>
         </div>
       </footer>

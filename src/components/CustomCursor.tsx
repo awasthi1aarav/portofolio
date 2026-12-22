@@ -28,7 +28,7 @@ export const CustomCursor: React.FC = () => {
     const moveRingY = gsap.quickTo(ring, 'y', { duration: 0.34, ease: 'power3.out' });
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || window.innerWidth < 960) return;
       if (!visible) setVisible(true);
       moveDotX(e.clientX);
       moveDotY(e.clientY);
