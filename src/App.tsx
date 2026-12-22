@@ -2,12 +2,13 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, FileText, Menu, X } from 'lucide-react';
 import {
   CERTIFICATIONS,
   DISCIPLINES,
   PROFILE,
   PROJECTS,
+  ProjectCategory,
   ProjectItem,
 } from './data/portfolioData';
 import { LangCode, TRANSLATIONS } from './data/i18n';
@@ -147,8 +148,35 @@ export default function App() {
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('top');
+  const [projectFilter, setProjectFilter] = useState<'all' | ProjectCategory>('all');
 
   const t = TRANSLATIONS[lang];
+
+  const visibleProjects =
+    projectFilter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === projectFilter);
+
+  // Track active section cleanly via IntersectionObserver (Brittany Chiang editorial pattern)
+  useEffect(() => {
+    if (viewMode === 'overview') return;
+    const ids = ['top', 'about', 'highlights', 'projects', 'contact'];
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!els.length) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-30% 0px -50% 0px', threshold: [0.1, 0.4] }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [viewMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -321,9 +349,9 @@ export default function App() {
         }
       });
 
-      if (railSectionRef.current && railTrackRef.current) {
+      if (railSectionRef.current && railTrackRef.current && visibleProjects.length > 1) {
         const track = railTrackRef.current;
-        const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 96);
+        const getScrollAmount = () => -Math.max(0, track.scrollWidth - window.innerWidth + 96);
 
         gsap.to(track, {
           x: getScrollAmount,
@@ -331,13 +359,16 @@ export default function App() {
           scrollTrigger: {
             trigger: railSectionRef.current,
             start: 'top top',
-            end: () => `+=${Math.max(1200, track.scrollWidth - window.innerWidth)}`,
+            end: () => `+=${Math.max(600, track.scrollWidth - window.innerWidth)}`,
             scrub: 1,
             pin: true,
             invalidateOnRefresh: true,
             anticipatePin: 1,
             onUpdate: (self) => {
-              const idx = Math.min(PROJECTS.length - 1, Math.floor(self.progress * PROJECTS.length));
+              const idx = Math.min(
+                visibleProjects.length - 1,
+                Math.floor(self.progress * visibleProjects.length)
+              );
               setActiveRailIdx(idx);
             },
           },
@@ -394,7 +425,7 @@ export default function App() {
     });
 
     return () => mm.revert();
-  }, [viewMode]);
+  }, [viewMode, projectFilter, visibleProjects.length]);
 
   const activePalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
 
@@ -437,10 +468,18 @@ export default function App() {
 
           {viewMode !== 'overview' && (
             <nav className="header-nav" aria-label="Primary sections">
-              <a href="#about">{t.nav.about}</a>
-              <a href="#highlights">{t.nav.highlights}</a>
-              <a href="#projects">{t.nav.projects}</a>
-              <a href="#contact">{t.nav.contact}</a>
+              <a href="#about" className={activeSection === 'about' ? 'is-active' : undefined}>
+                {t.nav.about}
+              </a>
+              <a href="#highlights" className={activeSection === 'highlights' ? 'is-active' : undefined}>
+                {t.nav.highlights}
+              </a>
+              <a href="#projects" className={activeSection === 'projects' ? 'is-active' : undefined}>
+                {t.nav.projects}
+              </a>
+              <a href="#contact" className={activeSection === 'contact' ? 'is-active' : undefined}>
+                {t.nav.contact}
+              </a>
             </nav>
           )}
 
@@ -621,9 +660,18 @@ export default function App() {
                 <ArrowDown size={14} />
               </div>
 
-              <a href="#contact" className="btn-primary-glow">
-                {t.hero.contactCta} <ArrowUpRight size={15} />
-              </a>
+              <div className="hero-cta-group">
+                <button
+                  type="button"
+                  className="btn-ghost-pill"
+                  onClick={() => setViewMode('overview')}
+                >
+                  <FileText size={14} /> Resume / PDF
+                </button>
+                <a href="#contact" className="btn-primary-glow">
+                  {t.hero.contactCta} <ArrowUpRight size={15} />
+                </a>
+              </div>
             </div>
           </section>
 
@@ -721,18 +769,41 @@ export default function App() {
               <div>
                 <p className="mono-label">{t.projects.kicker}</p>
                 <h2 className="rail-heading">{t.projects.heading}</h2>
+                <div className="rail-filters" role="group" aria-label="Filter projects by category">
+                  {(
+                    [
+                      { id: 'all', label: `All (${PROJECTS.length})` },
+                      { id: 'hardware', label: 'Hardware' },
+                      { id: 'space', label: 'Space & AI' },
+                      { id: 'fullstack', label: 'Full-Stack' },
+                    ] as const
+                  ).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={projectFilter === cat.id ? 'filter-pill is-active' : 'filter-pill'}
+                      aria-pressed={projectFilter === cat.id}
+                      onClick={() => {
+                        setProjectFilter(cat.id);
+                        setActiveRailIdx(0);
+                      }}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="rail-counter">
                 <span className="rail-counter-active">
-                  {String(activeRailIdx + 1).padStart(2, '0')}
+                  {String(Math.min(activeRailIdx + 1, visibleProjects.length)).padStart(2, '0')}
                 </span>
-                <span className="mono-dim">/ 08</span>
+                <span className="mono-dim">/ {String(visibleProjects.length).padStart(2, '0')}</span>
               </div>
             </div>
 
             <div className="rail-viewport">
               <div ref={railTrackRef} className="rail-track">
-                {PROJECTS.map((project) => {
+                {visibleProjects.map((project) => {
                   const isWip =
                     project.status.toLowerCase().includes('progress') ||
                     project.status.toLowerCase().includes('concept');
@@ -751,6 +822,7 @@ export default function App() {
                             src={project.heroImage.url}
                             alt={project.heroImage.alt}
                             loading="lazy"
+                            decoding="async"
                           />
                         ) : project.schematicId ? (
                           <div className="rail-schematic">
@@ -764,6 +836,13 @@ export default function App() {
                           {project.categoryLabel} · {project.year}
                         </span>
                         <h3 className="rail-title">{project.title}</h3>
+                        <div className="rail-stack-row" aria-label="Tech stack">
+                          {project.stack.slice(0, 4).map((tech) => (
+                            <span key={tech} className="stack-chip">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
                         <p className="rail-problem">{project.problem}</p>
                         <div className="rail-friction">
                           <strong>{t.projects.engineeringNote}</strong> {project.whatBroke}
