@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
 import {
   CERTIFICATIONS,
   DISCIPLINES,
@@ -12,6 +12,7 @@ import {
 } from './data/portfolioData';
 import { LangCode, TRANSLATIONS } from './data/i18n';
 import { ambientAudio, MoodTrackId } from './components/AmbientAudio';
+import { CustomCursor } from './components/CustomCursor';
 import { LanguagePicker } from './components/LanguagePicker';
 import { SoundPicker } from './components/SoundPicker';
 import { AnimatedText, FadeIn, Magnet } from './components/MotionPrimitives';
@@ -120,12 +121,14 @@ const MARQUEE_ROW_2: MarqueeTile[] = [
 ];
 
 function getInitialMode(): ViewMode {
-  if (typeof window === 'undefined') return 'plain';
+  if (typeof window === 'undefined') return '3d';
   const params = new URLSearchParams(window.location.search);
   const m = params.get('mode');
+  if (m === 'plain') return 'plain';
   if (m === '3d') return '3d';
   if (m === 'overview') return 'overview';
-  return 'plain';
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return prefersReduced ? 'plain' : '3d';
 }
 
 export default function App() {
@@ -143,8 +146,24 @@ export default function App() {
   const [activeRailIdx, setActiveRailIdx] = useState(0);
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 960) setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
 
   useEffect(() => {
     window.localStorage.setItem('portfolio_lang', lang);
@@ -197,15 +216,28 @@ export default function App() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (viewMode === 'plain') url.searchParams.delete('mode');
+    if (viewMode === '3d') url.searchParams.delete('mode');
     else url.searchParams.set('mode', viewMode);
     window.history.replaceState({}, '', url.toString());
   }, [viewMode]);
 
-  // Lenis buttery smooth momentum scroll synced with GSAP ticker
+  // Native scroll progress tracker (works on both mobile touch & desktop)
+  // + Lenis buttery smooth momentum scroll on desktop fine-pointer devices only
   useEffect(() => {
+    const updateNativeProgress = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollPct(Math.min(1, Math.max(0, window.scrollY / max)));
+    };
+    updateNativeProgress();
+    window.addEventListener('scroll', updateNativeProgress, { passive: true });
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (prefersReduced || !isFinePointer) {
+      return () => {
+        window.removeEventListener('scroll', updateNativeProgress);
+      };
+    }
 
     const lenis = new Lenis({
       lerp: 0.085,
@@ -226,19 +258,27 @@ export default function App() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      window.removeEventListener('scroll', updateNativeProgress);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, [viewMode]);
 
-  // GSAP ScrollTrigger Pinned Hero Curtain Split + Pinned Horizontal Project Rail
+  // GSAP ScrollTrigger with matchMedia(): Desktop Pinned Hero + Horizontal Rail, Mobile Native Flow
   useLayoutEffect(() => {
     if (viewMode === 'overview') return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      if (heroRevealCardRef.current) {
+        gsap.set(heroRevealCardRef.current, { opacity: 1, scale: 1, y: 0 });
+      }
+      return;
+    }
 
-    const ctx = gsap.context(() => {
-      // 1. Pinned Hero Split Curtain -> Hardware Showcase Zoom-In
+    const mm = gsap.matchMedia();
+
+    // Desktop (>= 960px): Full pinned curtain split & horizontal project rail
+    mm.add('(min-width: 960px)', () => {
       if (heroPinRef.current && heroLine1Ref.current && heroLine2Ref.current && heroRevealCardRef.current) {
         const heroTl = gsap.timeline({
           scrollTrigger: {
@@ -262,7 +302,6 @@ export default function App() {
           );
       }
 
-      // 2. Highlights Row-by-Row GSAP ScrollTrigger Choreography
       gsap.utils.toArray<HTMLElement>('.highlight-row').forEach((row) => {
         const num = row.querySelector('.highlight-num');
         const copy = row.querySelector('.highlight-copy');
@@ -282,8 +321,7 @@ export default function App() {
         }
       });
 
-      // 3. Pinned Horizontal Cinema Project Rail (Desktop >= 960px)
-      if (window.innerWidth >= 960 && railSectionRef.current && railTrackRef.current) {
+      if (railSectionRef.current && railTrackRef.current) {
         const track = railTrackRef.current;
         const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 96);
 
@@ -307,13 +345,62 @@ export default function App() {
       }
     });
 
-    return () => ctx.revert();
+    // Mobile & Tablet (< 960px): Smooth, unpinned native touch scroll with crisp reveals
+    mm.add('(max-width: 959px)', () => {
+      if (heroRevealCardRef.current) {
+        gsap.fromTo(
+          heroRevealCardRef.current,
+          { opacity: 0, y: 24, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: 'power3.out', delay: 0.1 }
+        );
+      }
+
+      gsap.utils.toArray<HTMLElement>('.highlight-row').forEach((row) => {
+        gsap.fromTo(
+          row,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('.rail-card').forEach((card, idx) => {
+        gsap.fromTo(
+          card,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              once: true,
+              onEnter: () => setActiveRailIdx(idx),
+            },
+          }
+        );
+      });
+    });
+
+    return () => mm.revert();
   }, [viewMode]);
 
   const activePalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
 
   return (
     <div className={`app-shell mode-${viewMode}`}>
+      <CustomCursor />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -358,41 +445,35 @@ export default function App() {
           )}
 
           <div className="header-controls">
-            <SoundPicker
-              playing={musicOn}
-              trackId={trackId}
-              labelOn={t.audio.on}
-              labelOff={t.audio.off}
-              onTogglePlay={toggleMusic}
-              onSelectTrack={handleSelectTrack}
-            />
+            <div className="desktop-only-controls">
+              <SoundPicker
+                playing={musicOn}
+                trackId={trackId}
+                labelOn={t.audio.on}
+                labelOff={t.audio.off}
+                onTogglePlay={toggleMusic}
+                onSelectTrack={handleSelectTrack}
+              />
 
-            <LanguagePicker value={lang} onChange={setLang} />
+              <LanguagePicker value={lang} onChange={setLang} />
 
-            <div className="palette-dots" role="group" aria-label="Color palette">
-              {PALETTES.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  title={p.label}
-                  aria-label={p.label}
-                  aria-pressed={palette === p.id}
-                  className={palette === p.id ? 'palette-dot is-active' : 'palette-dot'}
-                  style={{ background: p.swatch }}
-                  onClick={() => setPalette(p.id)}
-                />
-              ))}
+              <div className="palette-dots" role="group" aria-label="Color palette">
+                {PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    title={p.label}
+                    aria-label={p.label}
+                    aria-pressed={palette === p.id}
+                    className={palette === p.id ? 'palette-dot is-active' : 'palette-dot'}
+                    style={{ background: p.swatch }}
+                    onClick={() => setPalette(p.id)}
+                  />
+                ))}
+              </div>
             </div>
 
             <div className="mode-toggle" role="group" aria-label="Portfolio view mode">
-              <button
-                type="button"
-                className={viewMode === 'plain' ? 'mode-btn is-active' : 'mode-btn'}
-                aria-pressed={viewMode === 'plain'}
-                onClick={() => setViewMode('plain')}
-              >
-                {t.modes.plain}
-              </button>
               <button
                 type="button"
                 className={viewMode === '3d' ? 'mode-btn is-active' : 'mode-btn'}
@@ -403,6 +484,14 @@ export default function App() {
               </button>
               <button
                 type="button"
+                className={viewMode === 'plain' ? 'mode-btn is-active' : 'mode-btn'}
+                aria-pressed={viewMode === 'plain'}
+                onClick={() => setViewMode('plain')}
+              >
+                {t.modes.plain}
+              </button>
+              <button
+                type="button"
                 className={viewMode === 'overview' ? 'mode-btn is-active' : 'mode-btn'}
                 aria-pressed={viewMode === 'overview'}
                 onClick={() => setViewMode('overview')}
@@ -410,8 +499,73 @@ export default function App() {
                 {t.modes.overview}
               </button>
             </div>
+
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+
+        {/* MOBILE NAVIGATION & CONTROLS DRAWER */}
+        {mobileMenuOpen && (
+          <div className="mobile-nav-drawer" role="dialog" aria-label="Mobile menu">
+            {viewMode !== 'overview' && (
+              <nav className="mobile-nav-links" aria-label="Mobile sections">
+                <a href="#about" onClick={() => setMobileMenuOpen(false)}>
+                  {t.nav.about}
+                </a>
+                <a href="#highlights" onClick={() => setMobileMenuOpen(false)}>
+                  {t.nav.highlights}
+                </a>
+                <a href="#projects" onClick={() => setMobileMenuOpen(false)}>
+                  {t.nav.projects}
+                </a>
+                <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
+                  {t.nav.contact}
+                </a>
+              </nav>
+            )}
+
+            <div className="mobile-drawer-row">
+              <span className="mono-dim">THEME</span>
+              <div className="palette-dots is-mobile" role="group" aria-label="Color palette">
+                {PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    title={p.label}
+                    aria-label={p.label}
+                    aria-pressed={palette === p.id}
+                    className={palette === p.id ? 'palette-dot is-active' : 'palette-dot'}
+                    style={{ background: p.swatch }}
+                    onClick={() => setPalette(p.id)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="mobile-drawer-row">
+              <span className="mono-dim">CONTROLS</span>
+              <div className="mobile-drawer-pickers">
+                <SoundPicker
+                  playing={musicOn}
+                  trackId={trackId}
+                  labelOn={t.audio.on}
+                  labelOff={t.audio.off}
+                  onTogglePlay={toggleMusic}
+                  onSelectTrack={handleSelectTrack}
+                />
+                <LanguagePicker value={lang} onChange={setLang} />
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {viewMode === 'overview' ? (
@@ -443,6 +597,7 @@ export default function App() {
                 <Magnet padding={120} strength={5}>
                   <div
                     className="hero-showcase-card"
+                    data-cursor-label="NEXT"
                     onMouseEnter={() => setHeroPaused(true)}
                     onMouseLeave={() => setHeroPaused(false)}
                     onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SHOWCASE_POOL.length)}
@@ -618,6 +773,7 @@ export default function App() {
                           <button
                             type="button"
                             className="btn-primary-glow"
+                            data-cursor-label="SPEC"
                             onClick={() => setSelectedProject(project)}
                           >
                             {t.projects.inspectSpec}

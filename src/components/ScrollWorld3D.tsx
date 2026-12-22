@@ -33,14 +33,14 @@ const TERRAIN_FRAG = `
   void main() {
     float fade = smoothstep(26.0, 2.0, vDist);
     float glow = 0.35 + clamp((vElev + 0.55) * 0.65, 0.0, 0.85);
-    gl_FragColor = vec4(uColor * glow, fade * 0.58);
+    gl_FragColor = vec4(uColor * glow, fade * 0.55);
   }
 `;
 
 /**
- * Unmistakable scroll-driven 3D WebGL backdrop (lazy-loaded only in 3D Scroll mode).
- * Features glowing GLSL wireframe horizon, studio-lit chrome orbital centerpiece, and depth stars
- * that all glide, tilt, and scale smoothly with window.scrollY.
+ * Scroll-driven, portrait-aware 3D WebGL backdrop (lazy-loaded in 3D Scroll mode).
+ * Features glowing GLSL wireframe horizon, studio-lit chrome orbital centerpiece,
+ * orbiting telemetry satellites, and GPU starfield synced to scroll + pointer.
  */
 export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -54,11 +54,13 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isMobileInit = window.innerWidth <= 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: window.innerWidth > 768,
+        antialias: !isMobileInit,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -69,7 +71,7 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.22;
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -80,13 +82,13 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     camera.position.set(0, 1.8, 7.6);
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
     keyLight.position.set(4, 6, 5);
-    const accentLight = new THREE.PointLight(accentHex, 10, 24);
+    const accentLight = new THREE.PointLight(accentHex, 11, 26);
     accentLight.position.set(-3, 2, 3);
     scene.add(ambient, keyLight, accentLight);
 
-    // 1. Glowing GLSL Wireframe Horizon Terrain
+    // 1. Glowing GLSL Wireframe Horizon Terrain (adaptive segments for mobile GPU budget)
     const uniforms = {
       uTime: { value: 0 },
       uScroll: { value: 0 },
@@ -94,7 +96,8 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
       uColor: { value: new THREE.Color(accentHex) },
     };
 
-    const terrainGeo = new THREE.PlaneGeometry(46, 46, 58, 58);
+    const segs = isMobileInit ? 32 : 58;
+    const terrainGeo = new THREE.PlaneGeometry(46, 46, segs, segs);
     terrainGeo.rotateX(-Math.PI / 2);
     const terrainMat = new THREE.ShaderMaterial({
       vertexShader: TERRAIN_VERT,
@@ -105,17 +108,17 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
       depthWrite: false,
     });
     const terrain = new THREE.Mesh(terrainGeo, terrainMat);
-    terrain.position.y = -2.1;
+    terrain.position.y = -2.25;
     scene.add(terrain);
 
-    // 2. Scroll-Driven Studio-Lit Chrome & Accent Gyro Sculpture
+    // 2. Scroll-Driven Studio-Lit Chrome & Accent Gyro Sculpture + Orbital Satellites
     const sculpture = new THREE.Group();
     const chromeMat = new THREE.MeshPhysicalMaterial({
       color: 0xe4e8f0,
       metalness: 0.94,
       roughness: 0.09,
       clearcoat: 1.0,
-      iridescence: 0.5,
+      iridescence: 0.52,
     });
     const wireMat = new THREE.MeshBasicMaterial({
       color: accentHex,
@@ -126,18 +129,31 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     const ringMat = new THREE.MeshStandardMaterial({
       color: accentHex,
       emissive: accentHex,
-      emissiveIntensity: 1.6,
+      emissiveIntensity: 1.65,
       roughness: 0.2,
     });
 
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 2), chromeMat);
-    const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(1.52, 1), wireMat);
-    const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.018, 14, 96), chromeMat);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.12, 2), chromeMat);
+    const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(1.48, 1), wireMat);
+    const ringA = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.018, 12, isMobileInit ? 64 : 96),
+      chromeMat
+    );
     ringA.rotation.x = Math.PI / 2.5;
-    const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.012, 12, 96), ringMat);
+
+    const ringB = new THREE.Mesh(
+      new THREE.TorusGeometry(2.62, 0.013, 10, isMobileInit ? 64 : 96),
+      ringMat
+    );
     ringB.rotation.x = -Math.PI / 3;
     ringB.rotation.y = 0.5;
-    sculpture.add(core, cage, ringA, ringB);
+
+    // 3 glowing orbital satellite nodes
+    const satGeo = new THREE.OctahedronGeometry(0.11, 0);
+    const sat1 = new THREE.Mesh(satGeo, ringMat);
+    const sat2 = new THREE.Mesh(satGeo, ringMat);
+    const sat3 = new THREE.Mesh(satGeo, chromeMat);
+    sculpture.add(core, cage, ringA, ringB, sat1, sat2, sat3);
     sculpture.position.set(0, 0.35, -1.2);
     scene.add(sculpture);
 
@@ -150,7 +166,7 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     };
 
     // 3. GPU Starfield
-    const count = window.innerWidth <= 768 ? 550 : 1200;
+    const count = isMobileInit ? 420 : 1200;
     const pts = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       pts[i * 3] = (Math.random() - 0.5) * 36;
@@ -161,7 +177,7 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
     starGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
     const starMat = new THREE.PointsMaterial({
       color: 0xfafafa,
-      size: 0.048,
+      size: isMobileInit ? 0.055 : 0.048,
       transparent: true,
       opacity: 0.65,
       blending: THREE.AdditiveBlending,
@@ -172,25 +188,35 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
 
     let targetScroll = 0;
     let smoothScroll = 0;
+    let targetMouseX = 0;
+    let targetMouseY = 0;
     let mouseX = 0;
     let mouseY = 0;
+    let isPortrait = window.innerWidth < window.innerHeight;
 
     const onScroll = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = Math.min(1, Math.max(0, window.scrollY / max));
     };
     const onPointer = (e: PointerEvent) => {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-      uniforms.uMouse.value.set(mouseX, -mouseY);
+      targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
     };
     const resize = () => {
-      const w = Math.max(320, window.innerWidth);
-      const h = Math.max(320, window.innerHeight);
+      const w = Math.max(300, window.innerWidth);
+      const h = Math.max(300, window.innerHeight);
+      isPortrait = w / h < 0.95;
+
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= 768 ? 1.5 : 2));
       renderer.setSize(w, h, false);
+
+      camera.fov = isPortrait ? 54 : 46;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+
+      // Keep the 3D gyro sculpture gracefully framed on narrow mobile viewports
+      const s = isPortrait ? 0.66 : w < 1024 ? 0.84 : 1.0;
+      sculpture.scale.setScalar(s);
     };
 
     resize();
@@ -212,20 +238,31 @@ export const ScrollWorld3D: React.FC<ScrollWorld3DProps> = ({ accentHex }) => {
       if (hidden) return;
       const t = now * 0.001;
       smoothScroll += (targetScroll - smoothScroll) * 0.075;
+      mouseX += (targetMouseX - mouseX) * 0.08;
+      mouseY += (targetMouseY - mouseY) * 0.08;
 
       uniforms.uTime.value = reduced ? 0 : t;
       uniforms.uScroll.value = smoothScroll;
+      uniforms.uMouse.value.set(mouseX, -mouseY);
 
-      // Scroll visibly transforms the 3D sculpture & camera angle
+      // Orbit satellites around the gyro core
+      const orbitT = reduced ? 0 : t;
+      sat1.position.set(Math.cos(orbitT * 0.7) * 2.15, Math.sin(orbitT * 0.7) * 0.75, Math.sin(orbitT * 0.7) * 2.15);
+      sat2.position.set(Math.cos(-orbitT * 0.52 + 2.1) * 2.62, Math.cos(orbitT * 0.52) * 1.15, Math.sin(-orbitT * 0.52 + 2.1) * 2.62);
+      sat3.position.set(Math.sin(orbitT * 0.4) * 1.75, Math.cos(orbitT * 0.4) * 1.75, Math.cos(orbitT * 0.4) * 0.9);
+
+      // Scroll visibly transforms the 3D sculpture & camera angle (portrait-clamped X sway)
+      const swayAmp = isPortrait ? 0.55 : 2.1;
       sculpture.rotation.y = smoothScroll * Math.PI * 4 + (reduced ? 0 : t * 0.25) + mouseX * 0.4;
       sculpture.rotation.x = smoothScroll * Math.PI * 1.5 + mouseY * 0.25;
-      sculpture.position.x = Math.sin(smoothScroll * Math.PI * 2.5) * 2.2;
-      sculpture.position.y = 0.45 - smoothScroll * 0.7;
+      sculpture.position.x = Math.sin(smoothScroll * Math.PI * 2.5) * swayAmp;
+      sculpture.position.y = (isPortrait ? 0.55 : 0.45) - smoothScroll * 0.65;
 
-      camera.position.x = mouseX * 0.65;
-      camera.position.y = 2.0 - smoothScroll * 0.9 + mouseY * 0.3;
-      camera.position.z = 7.4 - Math.sin(smoothScroll * Math.PI) * 1.6;
-      camera.lookAt(0, -0.25, -1.0);
+      const baseZ = isPortrait ? 9.2 : 7.4;
+      camera.position.x = mouseX * (isPortrait ? 0.32 : 0.65);
+      camera.position.y = 2.0 - smoothScroll * 0.85 + mouseY * 0.28;
+      camera.position.z = baseZ - Math.sin(smoothScroll * Math.PI) * 1.4;
+      camera.lookAt(0, -0.2, -1.0);
 
       stars.rotation.y = smoothScroll * 1.6 + (reduced ? 0 : t * 0.015);
       renderer.render(scene, camera);
