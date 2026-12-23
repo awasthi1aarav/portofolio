@@ -55,11 +55,12 @@ export const PROFILE = {
     youtubeZenith: 'https://www.youtube.com/@zeni_th_vibe',
   },
   proofBar: [
+    '95.2% ICSE Class X',
+    'Best Cadet CATC-230',
+    'NACT Co-Founder',
     'NASA Space Apps 2026',
     'DST INSPIRE MANAK',
-    '4x Oracle Cloud Certified',
     '86K+ YouTube Audience',
-    'Best Cadet CATC-230',
   ],
 };
 

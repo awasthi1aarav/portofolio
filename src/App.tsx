@@ -211,7 +211,7 @@ export default function App() {
                 href="#capabilities"
                 className={activeSection === 'capabilities' ? 'is-active' : undefined}
               >
-                Capabilities
+                Highlights
               </a>
               <a href="#contact" className={activeSection === 'contact' ? 'is-active' : undefined}>
                 Contact
@@ -230,7 +230,7 @@ export default function App() {
               }}
             >
               <FileText size={13} />
-              <span>{viewMode === 'overview' ? 'Back to Studio' : 'Resume'}</span>
+              <span>{viewMode === 'overview' ? 'Back to Portfolio' : 'Summary'}</span>
             </button>
 
             {viewMode === 'studio' && (
@@ -258,7 +258,7 @@ export default function App() {
                 <span>02</span> About
               </a>
               <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>
-                <span>03</span> Capabilities
+                <span>03</span> Highlights
               </a>
               <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
                 <span>04</span> Contact
@@ -292,16 +292,17 @@ export default function App() {
             <div className="studio-container hero-grid">
               <div className="hero-content">
                 <p className="eyebrow" data-hero-enter>
-                  Lucknow, India / Hardware, Space Software &amp; Full-Stack
+                  St. Fidelis College, Lucknow / Class XII
                 </p>
 
                 <h1 className="hero-headline" data-hero-enter>
-                  Building physical <em>hardware</em> and working <em>software.</em>
+                  Building projects, leading teams, and <em>making things work.</em>
                 </h1>
 
                 <p className="hero-lead" data-hero-enter>
-                  Class XII student at St. Fidelis College in Lucknow. I build ESP32 wearables,
-                  NASA Space Apps tools, and full-stack web apps.
+                  Class XII student in Lucknow. I build hardware and software projects, co-founded
+                  NACT through NCC, run YouTube channels with 86K+ subscribers, and compete in
+                  piano and swimming.
                 </p>
 
                 <div className="hero-actions" data-hero-enter>
@@ -339,7 +340,7 @@ export default function App() {
                 <div>
                   <span className="section-kicker">01 / Selected Work</span>
                   <h2 className="section-title">
-                    Hardware prototypes, space tools &amp; <em>systems</em>
+                    Projects &amp; <em>builds</em>
                   </h2>
                 </div>
 
@@ -453,9 +454,9 @@ export default function App() {
           <section id="about" className="studio-section section-bordered">
             <div className="studio-container about-split">
               <div className="about-story" data-reveal>
-                <span className="section-kicker">02 / Background</span>
+                <span className="section-kicker">02 / About</span>
                 <h2 className="section-title">
-                  How I got into <em>building things.</em>
+                  A bit about <em>me.</em>
                 </h2>
                 <p className="about-copy">{PROFILE.aboutParagraph}</p>
                 <p className="about-meta-line">
@@ -465,12 +466,20 @@ export default function App() {
 
               <div className="ledger-card" data-reveal>
                 <div className="ledger-head">
-                  <span className="section-kicker">Credentials &amp; Highlights</span>
+                  <span className="section-kicker">Highlights &amp; Credentials</span>
                 </div>
                 <ul className="ledger-list">
                   <li>
                     <span>ICSE Class X, St. Fidelis College</span>
                     <strong>95.2%</strong>
+                  </li>
+                  <li>
+                    <span>NCC CATC-230, 64 UP Battalion</span>
+                    <strong>Best Cadet</strong>
+                  </li>
+                  <li>
+                    <span>NACT (NCC Community Initiative)</span>
+                    <strong>Co-Founder</strong>
                   </li>
                   {CERTIFICATIONS.map((c) => (
                     <li key={c.name}>
@@ -479,8 +488,8 @@ export default function App() {
                     </li>
                   ))}
                   <li>
-                    <span>NCC CATC-230, 64 UP Battalion</span>
-                    <strong>Best Cadet</strong>
+                    <span>Piano, U.P. Mahotsav</span>
+                    <strong>1st Place</strong>
                   </li>
                   <li>
                     <span>YouTube (@Skygliders_ &amp; Zenith)</span>
@@ -496,9 +505,9 @@ export default function App() {
             <div className="studio-container">
               <div className="section-head" data-reveal>
                 <div>
-                  <span className="section-kicker">03 / Capabilities &amp; Recognition</span>
+                  <span className="section-kicker">03 / Highlights</span>
                   <h2 className="section-title">
-                    Across hardware, cloud, <em>leadership &amp; craft</em>
+                    Projects, NCC, <em>academics &amp; more</em>
                   </h2>
                 </div>
               </div>
@@ -520,10 +529,10 @@ export default function App() {
             <div className="studio-container contact-inner" data-reveal>
               <span className="section-kicker">04 / Contact</span>
               <h2 className="contact-headline">
-                Want to chat or <em>build something together?</em>
+                Want to connect or <em>work together?</em>
               </h2>
               <p className="contact-sub">
-                Always up for collaborating on hardware projects, web apps, or interesting side builds.
+                Reach out anytime about projects, school or NCC initiatives, creative work, or collaborations.
               </p>
 
               <div className="contact-actions">
