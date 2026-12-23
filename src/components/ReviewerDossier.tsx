@@ -20,10 +20,10 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
       <div className="container">
         <div className="dossier-topbar">
           <div>
-            <p className="mono-label">QUICK OVERVIEW // 2-MINUTE SUMMARY</p>
-            <h1 className="dossier-title">{PROFILE.name} — Engineering Dossier</h1>
+            <p className="mono-label">QUICK OVERVIEW</p>
+            <h1 className="dossier-title">{PROFILE.name} - Portfolio Summary</h1>
             <p className="dossier-meta">
-              {PROFILE.school} · {PROFILE.icse} · {PROFILE.location}
+              {PROFILE.school} | {PROFILE.icse} | {PROFILE.location}
             </p>
           </div>
           <div className="dossier-actions no-print">
@@ -31,29 +31,30 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
               Print / Save PDF
             </button>
             <button type="button" className="btn-outline-dark" onClick={onExitReviewerMode}>
-              Back to Plain Portfolio
+              Back to Portfolio
             </button>
           </div>
         </div>
 
         <section className="dossier-section">
-          <h2 className="mono-label">01 // SUMMARY &amp; BUILD STATUS</h2>
+          <h2 className="mono-label">01. Summary &amp; build status</h2>
           <div className="dossier-two-col">
             <p>
               <strong>Summary:</strong> {PROFILE.aboutParagraph}
             </p>
             <p>
-              <strong>Build Status:</strong> Every hardware prototype, live link, certification score, and
-              status label below reflects current state. <em>Shakti Tag</em> is a physical bench prototype;{' '}
-              <em>AURA</em> and <em>LC-41</em> were built with Orbital Five for NASA Space Apps 2026;{' '}
-              <em>ARGUS</em>, <em>Solar Sun Tracker</em>, and <em>Orderly Bites</em> are active works in progress;{' '}
-              <em>Ped-Rakshak</em> is concept/design stage with no field prototype yet.
+              <strong>Current status:</strong> Every prototype, live link, score, and status label
+              below reflects where things stand right now. <em>Shakti Tag</em> is a physical bench
+              prototype; <em>AURA</em> and <em>LC-41</em> were built with Orbital Five for NASA
+              Space Apps 2026; <em>ARGUS</em>, <em>Solar Sun Tracker</em>, and{' '}
+              <em>Orderly Bites</em> are works in progress; <em>Ped-Rakshak</em> is still at the
+              concept stage with no field prototype yet.
             </p>
           </div>
         </section>
 
         <section className="dossier-section">
-          <h2 className="mono-label">02 // PROJECT MATRIX</h2>
+          <h2 className="mono-label">02. Projects</h2>
           <div className="table-wrap">
             <table className="dossier-table">
               <thead>
@@ -62,7 +63,7 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
                   <th>Project</th>
                   <th>Status</th>
                   <th>Role / Scope</th>
-                  <th>Key Engineering Detail / Limitation</th>
+                  <th>What broke / Notes</th>
                   <th className="no-print">Inspect</th>
                 </tr>
               </thead>
@@ -95,7 +96,7 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
                             rel="noopener noreferrer"
                             className="text-link-dark"
                           >
-                            {project.links[0].label} ↗
+                            {project.links[0].label}
                           </a>
                         ) : (
                           <span className="table-wip-note">Local WIP</span>
@@ -110,10 +111,10 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
         </section>
 
         <section className="dossier-section">
-          <h2 className="mono-label">03 // CREDENTIALS, LEADERSHIP &amp; BEYOND CS</h2>
+          <h2 className="mono-label">03. Certifications, leadership &amp; more</h2>
           <div className="dossier-grid-3">
             <div className="dossier-box">
-              <h3>Oracle Cloud Certifications (4×)</h3>
+              <h3>Oracle Cloud Certifications (4x)</h3>
               <ul className="dossier-list">
                 {CERTIFICATIONS.map((c) => (
                   <li key={c.name}>
@@ -129,7 +130,7 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
                 <li>Co-Founder &amp; Operations In-Charge, NACT (NCC community initiative)</li>
                 <li>Best Cadet at CATC-230 (NCC 64 UP Battalion, Grade A)</li>
                 <li>Presented Shakti Tag &amp; submitted Ped-Rakshak at DST INSPIRE MANAK</li>
-                <li>2× Inter-School Coding Competition Winner · Olympiad podiums</li>
+                <li>2x Inter-School Coding Competition Winner, Olympiad podiums</li>
               </ul>
             </div>
             <div className="dossier-box">
@@ -137,7 +138,7 @@ export const ReviewerDossier: React.FC<ReviewerDossierProps> = ({
               <ul className="dossier-plain-list">
                 <li>Piano: 1st Place U.P. Mahotsav, 3rd Place Lucknow Mahotsav; Guitar</li>
                 <li>Swimming: 1st Place School; Zonal Swimming &amp; Tennis</li>
-                <li>YouTube: @Skygliders_ (81K+) &amp; @zeni_th_vibe (5K+) — 86K+ total</li>
+                <li>YouTube: @Skygliders_ (81K+) &amp; @zeni_th_vibe (5K+), 86K+ total</li>
                 <li>Email: {PROFILE.email}</li>
               </ul>
             </div>

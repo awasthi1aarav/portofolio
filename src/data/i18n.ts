@@ -91,14 +91,14 @@ export const TRANSLATIONS: Record<LangCode, SiteStrings> = {
     about: {
       heading: 'ABOUT',
       paragraph:
-        'Started in 2020 after accidentally booting Ubuntu on an uncle’s laptop and watching a firewall script run in Notepad++. Today the work spans SecureX (a military-base security simulation shown at MICFEST 2025 for Naferion), ESP32 safety wearables, NASA Space Apps builds with Orbital Five, cloud architecture, and an 86K+ YouTube audience—alongside piano, NCC leadership with NACT, and Lucknow trails.',
+        "I got into tech back in 2020 after accidentally booting Ubuntu on my uncle's laptop and watching a firewall script run in Notepad++. Since then, I've built SecureX (a military-base security simulation I showed at MICFEST 2025 for Naferion), ESP32 safety wearables, NASA Space Apps projects with Orbital Five, and cloud and web apps. Outside code and circuits, I run YouTube channels with 86K+ subscribers, play piano, lead NCC initiatives with NACT, and spend time out on trails around Lucknow.",
     },
     highlights: { heading: 'HIGHLIGHTS' },
     projects: {
-      kicker: 'SELECTED BUILDS // SCROLL TO TRAVERSE',
+      kicker: 'SELECTED BUILDS',
       heading: 'PROJECTS',
-      inspectSpec: 'Inspect Spec',
-      engineeringNote: 'Engineering note:',
+      inspectSpec: 'View Details',
+      engineeringNote: 'Build note:',
     },
     contact: {
       kicker: 'DIRECT CONTACT // LUCKNOW, INDIA',

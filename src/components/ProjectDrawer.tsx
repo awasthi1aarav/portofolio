@@ -47,7 +47,7 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
         <div className="drawer-header">
           <div>
             <p className="mono-label">
-              TECHNICAL SPEC // CH.{project.index} · {project.status.toUpperCase()}
+              PROJECT {project.index} / {project.status.toUpperCase()}
             </p>
             <h2 id="drawer-project-title" className="drawer-title">
               {project.title}
@@ -59,9 +59,9 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
             type="button"
             className="btn-outline drawer-close"
             onClick={onClose}
-            aria-label="Close technical specification drawer"
+            aria-label="Close project details"
           >
-            CLOSE [ESC]
+            Close
           </button>
         </div>
 
@@ -76,19 +76,19 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
           </div>
 
           <div className="drawer-section">
-            <h3 className="mono-label">01 // PROBLEM &amp; REAL-WORLD CONSTRAINTS</h3>
+            <h3 className="mono-label">01. Problem &amp; constraints</h3>
             <p>{project.problem}</p>
             <p className="drawer-secondary-p">{project.constraints}</p>
           </div>
 
           <div className="drawer-section">
-            <h3 className="mono-label">02 // ARCHITECTURE &amp; IMPLEMENTATION</h3>
+            <h3 className="mono-label">02. How it works</h3>
             <p>{project.architectureSummary}</p>
           </div>
 
           {project.codeSnippet && (
             <div className="drawer-section">
-              <h3 className="mono-label">03 // SOURCE EXCERPT — {project.codeTitle}</h3>
+              <h3 className="mono-label">03. Code snippet: {project.codeTitle}</h3>
               <pre className="code-block">
                 <code>{project.codeSnippet}</code>
               </pre>
@@ -97,7 +97,7 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
 
           {project.schematicId && (
             <div className="drawer-section">
-              <h3 className="mono-label">03 // SYSTEM SCHEMATIC</h3>
+              <h3 className="mono-label">03. System diagram</h3>
               <div className="drawer-schematic-frame">
                 <ProjectSchematic id={project.schematicId} dark={true} />
               </div>
@@ -105,13 +105,13 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
           )}
 
           <div className="drawer-section drawer-callout">
-            <h3 className="mono-label">04 // WHAT BROKE &amp; WHAT IS STILL OPEN</h3>
+            <h3 className="mono-label">04. What broke &amp; what is next</h3>
             <p>{project.whatBroke}</p>
           </div>
 
           {project.gallery && project.gallery.length > 0 && (
             <div className="drawer-section">
-              <h3 className="mono-label">05 // VERIFIED HARDWARE PHOTOS (GITHUB REPO)</h3>
+              <h3 className="mono-label">05. Build photos</h3>
               <div className="drawer-gallery">
                 {project.gallery.map((img) => (
                   <figure key={img.url} className="drawer-figure">
@@ -132,7 +132,7 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
                 rel="noopener noreferrer"
                 className={link.primary ? 'btn-solid' : 'btn-outline'}
               >
-                {link.label} ↗
+                {link.label}
               </a>
             ))}
           </div>

@@ -292,16 +292,16 @@ export default function App() {
             <div className="studio-container hero-grid">
               <div className="hero-content">
                 <p className="eyebrow" data-hero-enter>
-                  Lucknow, India · Embedded Hardware, Space Software &amp; Full-Stack
+                  Lucknow, India / Hardware, Space Software &amp; Full-Stack
                 </p>
 
                 <h1 className="hero-headline" data-hero-enter>
-                  Engineering physical <em>systems</em> and resilient <em>software.</em>
+                  Building physical <em>hardware</em> and working <em>software.</em>
                 </h1>
 
                 <p className="hero-lead" data-hero-enter>
-                  Class XII builder at St. Fidelis College — designing ESP32 safety wearables, NASA
-                  Space Apps mission interfaces, and full-stack web products.
+                  Class XII student at St. Fidelis College in Lucknow. I build ESP32 wearables,
+                  NASA Space Apps tools, and full-stack web apps.
                 </p>
 
                 <div className="hero-actions" data-hero-enter>
@@ -317,7 +317,7 @@ export default function App() {
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                   >
-                    Engineering Dossier <ArrowUpRight size={15} />
+                    Portfolio Summary <ArrowUpRight size={15} />
                   </button>
                 </div>
               </div>
@@ -332,7 +332,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* 02. SELECTED WORK — ASYMMETRIC EDITORIAL BENTO */}
+          {/* 02. SELECTED WORK */}
           <section id="work" className="studio-section">
             <div className="studio-container">
               <div className="section-head" data-reveal>
@@ -407,7 +407,7 @@ export default function App() {
                       <div className="bento-body">
                         <div className="bento-meta">
                           <span className="bento-index">
-                            {project.index} · {project.year}
+                            {project.index} / {project.year}
                           </span>
                           <span className={isWip ? 'bento-status is-wip' : 'bento-status'}>
                             {project.status}
@@ -427,7 +427,7 @@ export default function App() {
 
                         <div className="bento-foot">
                           <span className="bento-cta">
-                            Inspect Spec <ArrowUpRight size={14} />
+                            View details <ArrowUpRight size={14} />
                           </span>
                           {project.links[0] && (
                             <a
@@ -455,21 +455,21 @@ export default function App() {
               <div className="about-story" data-reveal>
                 <span className="section-kicker">02 / Background</span>
                 <h2 className="section-title">
-                  Built from first principles, <em>one prototype at a time.</em>
+                  How I got into <em>building things.</em>
                 </h2>
                 <p className="about-copy">{PROFILE.aboutParagraph}</p>
                 <p className="about-meta-line">
-                  {PROFILE.school} · {PROFILE.icse}
+                  {PROFILE.school} | {PROFILE.icse}
                 </p>
               </div>
 
               <div className="ledger-card" data-reveal>
                 <div className="ledger-head">
-                  <span className="section-kicker">Verified Credentials</span>
+                  <span className="section-kicker">Credentials &amp; Highlights</span>
                 </div>
                 <ul className="ledger-list">
                   <li>
-                    <span>ICSE Class X · St. Fidelis College</span>
+                    <span>ICSE Class X, St. Fidelis College</span>
                     <strong>95.2%</strong>
                   </li>
                   {CERTIFICATIONS.map((c) => (
@@ -479,7 +479,7 @@ export default function App() {
                     </li>
                   ))}
                   <li>
-                    <span>NCC CATC-230 · 64 UP Battalion</span>
+                    <span>NCC CATC-230, 64 UP Battalion</span>
                     <strong>Best Cadet</strong>
                   </li>
                   <li>
@@ -520,10 +520,10 @@ export default function App() {
             <div className="studio-container contact-inner" data-reveal>
               <span className="section-kicker">04 / Contact</span>
               <h2 className="contact-headline">
-                Let’s build something <em>worth shipping.</em>
+                Want to chat or <em>build something together?</em>
               </h2>
               <p className="contact-sub">
-                Open to engineering collaborations, hardware R&amp;D, and admissions inquiries.
+                Always up for collaborating on hardware projects, web apps, or interesting side builds.
               </p>
 
               <div className="contact-actions">
@@ -542,7 +542,7 @@ export default function App() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
-                  <FileText size={14} /> Open Print Dossier
+                  <FileText size={14} /> Open Print Summary
                 </button>
               </div>
             </div>
@@ -555,7 +555,7 @@ export default function App() {
         <div className="studio-container footer-row">
           <div className="footer-left">
             <span>© 2026 {PROFILE.name}</span>
-            <span className="footer-sep">·</span>
+            <span className="footer-sep">/</span>
             <span>{PROFILE.location}</span>
           </div>
 

@@ -22,14 +22,14 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         </defs>
         <rect width="640" height="380" fill="url(#grid-aura)" />
         <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-          SYS-02 // AURA CREW HEALTH ARCHITECTURE · NASA SPACE APPS 2026
+          AURA CREW HEALTH ARCHITECTURE (NASA SPACE APPS 2026)
         </text>
         {/* Mission Room Block */}
         <rect x="28" y="64" width="168" height="104" fill={fillBox} stroke={stroke} strokeWidth="1.2" />
         <text x="42" y="88" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="10">01 / MISSION ROOMS</text>
         <text x="42" y="112" fill={textFill} fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="600">6-Char Join Code</text>
-        <text x="42" y="134" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="10">ISS · DEEP SPACE</text>
-        <text x="42" y="150" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="10">LUNAR · MARS BASE</text>
+        <text x="42" y="134" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="10">ISS, DEEP SPACE</text>
+        <text x="42" y="150" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="10">LUNAR, MARS BASE</text>
 
         {/* Arrow 1 -> 2 */}
         <line x1="196" y1="116" x2="236" y2="116" stroke={stroke} strokeWidth="1.2" />
@@ -56,13 +56,13 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         {/* Safety Rail */}
         <rect x="28" y="212" width="584" height="128" fill={fillBox} stroke={accent} strokeWidth="1.4" strokeDasharray="6 4" />
         <text x="46" y="240" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11">
-          HARD SAFETY INVARIANT // NON-AI-DEPENDENT BEHAVIORAL ESCALATION PATH
+          OFFLINE SAFETY PATH (NO AI DEPENDENCY)
         </text>
         <text x="46" y="268" fill={textFill} fontFamily="Space Grotesk, sans-serif" fontSize="16" fontWeight="600">
-          Deterministic Crisis Protocol (Active Even When AI Layer Is Offline)
+          Rule-Based Crisis Protocol (Works Even When AI Is Offline)
         </text>
         <text x="46" y="294" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="11">
-          Python Backend · Automated Test Suite · Live Render Deployment (aura-ai-bk7d.onrender.com)
+          Python Backend, Automated Tests, Live on Render (aura-ai-bk7d.onrender.com)
         </text>
         <line x1="332" y1="168" x2="332" y2="212" stroke={accent} strokeWidth="1.2" />
       </svg>
@@ -79,7 +79,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         </defs>
         <rect width="640" height="380" fill="url(#grid-lc41)" />
         <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-          SYS-03 // LC-41 · VOYAGER 1 (5 SEP 1977) · GRAND TOUR + WHAT-IF BRANCH
+          LC-41: VOYAGER 1 (5 SEP 1977) - GRAND TOUR &amp; WHAT-IF BRANCH
         </text>
         {/* Trajectory arc */}
         <path d="M 56 260 Q 190 95, 360 150 T 585 98" fill="none" stroke={stroke} strokeWidth="1.6" />
@@ -106,7 +106,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         {/* RTG Power Bar */}
         <rect x="32" y="324" width="576" height="34" fill={fillBox} stroke={stroke} strokeWidth="1" />
         <text x="44" y="345" fill={textFill} fontFamily="JetBrains Mono, monospace" fontSize="10">
-          RTG POWER DECAY · HYDRAZINE BUDGET · 10 REAL INSTRUMENTS · TAPE RECORDER · MASS CHECK
+          RTG POWER DECAY | HYDRAZINE BUDGET | 10 REAL INSTRUMENTS | TAPE RECORDER | MASS CHECK
         </text>
       </svg>
     );
@@ -122,7 +122,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         </defs>
         <rect width="640" height="380" fill="url(#grid-argus)" />
         <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-          SYS-04 // ARGUS · SHAKTI TAG 2.0 MODULAR R&amp;D ARCHITECTURE
+          ARGUS: SHAKTI TAG 2.0 MODULAR LAYOUT
         </text>
         {[
           { x: 32, y: 74, title: 'hardware/', sub: 'Low-Power Wearable + Sensors' },
@@ -159,7 +159,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         </defs>
         <rect width="640" height="380" fill="url(#grid-solar)" />
         <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-          SYS-05 // AUTOMATED SOLAR SUN TRACKER · CLOSED-LOOP CONTROL
+          AUTOMATED SOLAR SUN TRACKER (CLOSED-LOOP CONTROL)
         </text>
         <rect x="34" y="96" width="150" height="86" fill={fillBox} stroke={stroke} strokeWidth="1.2" />
         <text x="48" y="126" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="10">INPUT SENSORS</text>
@@ -183,7 +183,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         <path d="M 533 182 L 533 274 L 109 274 L 109 182" fill="none" stroke={stroke} strokeWidth="1.2" strokeDasharray="5 4" />
         <polygon points="105,190 109,182 113,190" fill={stroke} />
         <text x="200" y="298" fill={stroke} fontFamily="JetBrains Mono, monospace" fontSize="11">
-          CONTINUOUS OPTICAL FEEDBACK · DEADBAND ELIMINATES SERVO JITTER
+          CONTINUOUS OPTICAL FEEDBACK | DEADBAND STOPS SERVO JITTER
         </text>
       </svg>
     );
@@ -199,7 +199,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
         </defs>
         <rect width="640" height="380" fill="url(#grid-ob)" />
         <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-          SYS-06 // ORDERLY BITES · QR RESTAURANT OPERATIONS SAAS
+          ORDERLY BITES: QR RESTAURANT OPERATIONS APP
         </text>
         <rect x="34" y="88" width="160" height="184" fill={fillBox} stroke={stroke} strokeWidth="1.2" />
         <text x="48" y="116" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="10">CLIENT</text>
@@ -238,7 +238,7 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
       </defs>
       <rect width="640" height="380" fill="url(#grid-ped)" />
       <text x="24" y="34" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="1.5">
-        SYS-08 // PED-RAKSHAK · CONCEPT / DESIGN STAGE · DST INSPIRE MANAK
+        PED-RAKSHAK: CONCEPT STAGE (DST INSPIRE MANAK)
       </text>
       <rect x="34" y="84" width="166" height="114" fill={fillBox} stroke={stroke} strokeWidth="1.2" />
       <text x="48" y="112" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="10">PERIMETER</text>
@@ -259,10 +259,10 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({ id, dark = true }) 
 
       <rect x="34" y="236" width="572" height="84" fill={fillBox} stroke={stroke} strokeWidth="1.1" strokeDasharray="5 4" />
       <text x="50" y="268" fill={accent} fontFamily="JetBrains Mono, monospace" fontSize="11">
-        STATUS DISCLOSURE: CONCEPT &amp; DESIGN ARCHITECTURE ONLY
+        STATUS: CONCEPT STAGE ONLY
       </text>
       <text x="50" y="294" fill={textFill} fontFamily="DM Sans, sans-serif" fontSize="13">
-        Submitted to DST INSPIRE MANAK. No physical field prototype built yet; pending outdoor sensor &amp; weatherproofing validation.
+        Submitted to DST INSPIRE MANAK. No physical field prototype built yet; outdoor sensor and weatherproofing tests still pending.
       </text>
     </svg>
   );
